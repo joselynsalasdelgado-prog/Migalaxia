@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galaxia Amor 💫</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+}
+canvas{
+  display:block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Configuración de la galaxia
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+let zoom = 1;
+let angle = 0;
+
+const palabras = [
+  "Bonito 💙",
+  "Lindo ",
+  "Adorable ",
+  "Te amo ",
+  "Gordito mío ",
+  "Mi príncipe ",
+  "Mi todo ",
+  "Siempre tú "
+];
+
+// Crear estrellas en espiral
+const stars = [];
+const starCount = 2500;
+
+for (let i = 0; i < starCount; i++) {
+  let radius = Math.random() * 600;
+  let theta = Math.random() * Math.PI * 2;
+  let offset = (Math.random() - 0.5) * 0.2;
+  stars.push({radius, theta, offset, size: Math.random()*1.5});
+}
+
+function drawGalaxy() {
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.scale(zoom, zoom);
+
+  stars.forEach(star => {
+    star.theta += 0.002;
+    let x = Math.cos(star.theta + star.offset) * star.radius;
+    let y = Math.sin(star.theta + star.offset) * star.radius;
+    ctx.beginPath();
+    ctx.arc(x, y, star.size, 0, Math.PI*2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawMessages() {
+  if (zoom > 1.8) {
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.scale(zoom, zoom);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#66ccff";
+    ctx.font = "40px Segoe UI";
+
+    palabras.forEach((msg, i) => {
+      ctx.fillText(msg, 0, i * 60 - (palabras.length*30));
+    });
+
+    ctx.restore();
+  }
+}
+
+function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  drawGalaxy();
+  drawMessages();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// Zoom con la rueda
+window.addEventListener("wheel", (e) => {
+  if (e.deltaY < 0) zoom += 0.1;
+  else zoom -= 0.1;
+
+  if (zoom < 1) zoom = 1;
+});
+
+</script>
+
+</body>
+</html>
